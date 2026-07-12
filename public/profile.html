@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - Nabha DLP</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <i class="bi bi-mortarboard-fill me-2"></i>Nabha DLP
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarLinks" aria-controls="navbarLinks" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarLinks">
+        <!-- Dynamic Navbar links -->
+      </div>
+    </div>
+  </nav>
+
+  <div class="container my-5">
+    <div class="row g-4">
+      <!-- Profile Card / Editor -->
+      <div class="col-lg-5">
+        <div class="glass-panel p-5 shadow text-dark">
+          <div class="text-center mb-4">
+            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow" style="width: 80px; height: 80px; font-size: 2.2rem;" id="profileAvatar">
+              U
+            </div>
+            <h3 class="fw-bold mb-1" id="profileNameTitle">User Name</h3>
+            <span class="badge badge-role bg-student" id="profileRoleBadge">ROLE</span>
+          </div>
+
+          <form id="profileForm">
+            <div class="mb-3">
+              <label for="profileName" class="form-label">Full Name</label>
+              <input type="text" class="form-control" id="profileName" required>
+            </div>
+            <div class="mb-3">
+              <label for="profileEmail" class="form-label">Email Address</label>
+              <input type="email" class="form-control" id="profileEmail" required>
+            </div>
+            <div class="mb-3">
+              <label for="profileSchool" class="form-label">School Name</label>
+              <input type="text" class="form-control" id="profileSchool" required>
+            </div>
+            <div class="mb-3" id="profileClassGroup">
+              <label for="profileClass" class="form-label">Class Grade</label>
+              <select class="form-select" id="profileClass">
+                <option value="Class 6">Class 6</option>
+                <option value="Class 7">Class 7</option>
+                <option value="Class 8">Class 8</option>
+                <option value="Class 9">Class 9</option>
+                <option value="Class 10">Class 10</option>
+                <option value="Class 11">Class 11</option>
+                <option value="Class 12">Class 12</option>
+              </select>
+            </div>
+            <div class="mb-4">
+              <label for="profilePassword" class="form-label">New Password (Leave blank to keep current)</label>
+              <input type="password" class="form-control" id="profilePassword" placeholder="••••••••" minlength="6">
+            </div>
+
+            <button type="submit" class="btn btn-premium w-100 py-3 rounded-pill fw-bold">Update Profile Details</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Historical Performance (For Student only) -->
+      <div class="col-lg-7" id="performancePanel" style="display: none;">
+        <div class="glass-panel p-5 shadow h-100 text-dark">
+          <h4 class="fw-bold mb-4"><i class="bi bi-clock-history text-info me-2"></i>My Examination Log</h4>
+          
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Topic / Course</th>
+                  <th>Assessment Name</th>
+                  <th class="text-center">Score Secured</th>
+                  <th>Attempt Date</th>
+                </tr>
+              </thead>
+              <tbody id="fullLogBody">
+                <!-- Loaded dynamically -->
+                <tr>
+                  <td colspan="4" class="text-center py-4 text-muted">No quiz logs recorded yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2026 Nabha Digital Learning Platform. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS with Popper -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Main Script -->
+  <script src="js/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = getUser();
+      if (!user) return;
+
+      // Populate static UI
+      document.getElementById('profileNameTitle').textContent = user.name;
+      document.getElementById('profileAvatar').textContent = user.name.charAt(0).toUpperCase();
+      document.getElementById('profileRoleBadge').textContent = user.role.toUpperCase();
+      
+      // Populate inputs
+      document.getElementById('profileName').value = user.name;
+      document.getElementById('profileEmail').value = user.email;
+      document.getElementById('profileSchool').value = user.school;
+      
+      const roleBadge = document.getElementById('profileRoleBadge');
+
+      if (user.role === 'student') {
+        roleBadge.className = 'badge badge-role bg-student';
+        document.getElementById('profileClass').value = user.class;
+        document.getElementById('performancePanel').style.display = 'block';
+        loadPerformanceHistory();
+      } else if (user.role === 'teacher') {
+        roleBadge.className = 'badge badge-role bg-teacher';
+        document.getElementById('profileClassGroup').style.display = 'none';
+      } else if (user.role === 'admin') {
+        roleBadge.className = 'badge badge-role bg-admin';
+        document.getElementById('profileClassGroup').style.display = 'none';
+      }
+    });
+
+    // Load full student quiz details
+    async function loadPerformanceHistory() {
+      try {
+        const response = await fetch(`${API_BASE}/quizzes/results/my`, {
+          headers: getHeaders()
+        });
+        const resData = await response.json();
+        const body = document.getElementById('fullLogBody');
+
+        if (resData.success && resData.data.length > 0) {
+          body.innerHTML = '';
+          resData.data.forEach(result => {
+            const quizTitle = result.quizId ? result.quizId.title : 'Deleted Assessment';
+            const courseTitle = result.quizId && result.quizId.courseId ? result.quizId.courseId.title : 'General Subject';
+            const percentage = ((result.score / result.totalQuestions) * 100).toFixed(0);
+            
+            let badgeClass = 'bg-danger';
+            if (percentage >= 75) badgeClass = 'bg-success';
+            else if (percentage >= 50) badgeClass = 'bg-warning';
+
+            body.innerHTML += `
+              <tr>
+                <td><strong class="text-dark small">${courseTitle}</strong></td>
+                <td><span class="small fw-semibold text-muted">${quizTitle}</span></td>
+                <td class="text-center">
+                  <span class="badge ${badgeClass} rounded-pill px-2 py-1">${result.score} / ${result.totalQuestions} (${percentage}%)</span>
+                </td>
+                <td><span class="small text-muted">${formatDate(result.date)}</span></td>
+              </tr>
+            `;
+          });
+        }
+      } catch (err) {
+        console.error('Error loading history:', err);
+      }
+    }
+
+    // Submit profile form changes
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const user = getUser();
+      
+      const name = document.getElementById('profileName').value;
+      const email = document.getElementById('profileEmail').value;
+      const school = document.getElementById('profileSchool').value;
+      const studentClass = user.role === 'student' ? document.getElementById('profileClass').value : '';
+      const password = document.getElementById('profilePassword').value;
+
+      const bodyData = { name, email, school };
+      if (studentClass) bodyData.class = studentClass;
+      if (password) bodyData.password = password;
+
+      try {
+        const response = await fetch(`${API_BASE}/auth/profile`, {
+          method: 'PUT',
+          headers: getHeaders(),
+          body: JSON.stringify(bodyData)
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+          // Update details in localStorage
+          saveAuth(data, getToken());
+          showToast('Profile credentials updated successfully!', 'success');
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        } else {
+          showToast(data.message || 'Profile update failed', 'danger');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

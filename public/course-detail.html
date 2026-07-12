@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Details - Nabha DLP</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <i class="bi bi-mortarboard-fill me-2"></i>Nabha DLP
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarLinks" aria-controls="navbarLinks" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarLinks">
+        <!-- Dynamic Navbar links -->
+      </div>
+    </div>
+  </nav>
+
+  <div class="container my-5">
+    <a href="courses.html" class="btn btn-sm btn-outline-secondary rounded-pill mb-4"><i class="bi bi-arrow-left"></i> Back to Courses</a>
+    
+    <div class="row g-4">
+      <!-- Left Column: Video player & Description -->
+      <div class="col-lg-8">
+        <div class="glass-panel p-4 mb-4 shadow-sm text-dark">
+          <span class="badge bg-primary px-3 py-1 rounded-pill mb-2" id="courseSubject">Subject</span>
+          <span class="badge bg-secondary-subtle text-dark border px-2 py-1 rounded-pill mb-2" id="courseClass">Class</span>
+          <h2 class="fw-bold mt-2 text-dark" id="courseTitle">Course Title</h2>
+          <p class="text-muted mt-3" id="courseDescription">Loading course syllabus description...</p>
+          
+          <hr class="border-light my-4">
+          
+          <h4 class="fw-bold mb-3"><i class="bi bi-play-circle-fill text-info me-2"></i>Active Video Lesson</h4>
+          <div class="video-container mb-3" id="videoWrapper">
+            <video controls id="lessonVideoPlayer" poster="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=600&auto=format&fit=crop">
+              <source src="" type="video/mp4" id="videoSource">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+          <h5 class="fw-bold text-dark" id="playingVideoTitle">Select a video lesson from the sidebar to stream</h5>
+        </div>
+      </div>
+
+      <!-- Right Column: Media sidebar & assessments -->
+      <div class="col-lg-4">
+        <!-- Video Lessons list -->
+        <div class="glass-panel p-4 mb-4 shadow-sm text-dark">
+          <h5 class="fw-bold mb-3"><i class="bi bi-camera-video-fill text-primary me-2"></i>Video Lessons</h5>
+          <div class="list-group" id="videosList">
+            <div class="text-muted small py-2">No videos uploaded for this course yet.</div>
+          </div>
+        </div>
+
+        <!-- PDF Materials list -->
+        <div class="glass-panel p-4 mb-4 shadow-sm text-dark">
+          <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>Study Notes & PDFs</h5>
+          <div class="list-group" id="materialsList">
+            <div class="text-muted small py-2">No PDF documents uploaded yet.</div>
+          </div>
+        </div>
+
+        <!-- Quizzes List -->
+        <div class="glass-panel p-4 shadow-sm text-dark">
+          <h5 class="fw-bold mb-3"><i class="bi bi-patch-check-fill text-success me-2"></i>Subject Assessments</h5>
+          <div class="list-group" id="quizzesList">
+            <div class="text-muted small py-2">No active quizzes created yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2026 Nabha Digital Learning Platform. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS with Popper -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Main Script -->
+  <script src="js/app.js"></script>
+
+  <script>
+    const courseId = getQueryParam('id');
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!courseId) {
+        window.location.href = 'courses.html';
+        return;
+      }
+      loadCourseDetail();
+      loadCourseQuizzes();
+    });
+
+    async function loadCourseDetail() {
+      try {
+        const response = await fetch(`${API_BASE}/courses/${courseId}`, {
+          headers: getHeaders()
+        });
+        const resData = await response.json();
+        
+        if (resData.success) {
+          const course = resData.data;
+          
+          document.getElementById('courseTitle').textContent = course.title;
+          document.getElementById('courseSubject').textContent = course.subject;
+          document.getElementById('courseClass').textContent = course.class;
+          document.getElementById('courseDescription').textContent = course.description;
+
+          // Populate videos
+          const videosContainer = document.getElementById('videosList');
+          if (course.videos && course.videos.length > 0) {
+            videosContainer.innerHTML = '';
+            course.videos.forEach((video, index) => {
+              videosContainer.innerHTML += `
+                <button class="list-group-item list-group-item-action border-0 px-2 py-2 d-flex align-items-center" onclick="playVideo('${video.videoUrl}', '${video.title}')">
+                  <i class="bi bi-play-circle text-primary me-2 fs-5"></i>
+                  <div class="text-truncate small fw-semibold">${video.title}</div>
+                </button>
+              `;
+            });
+            // Play first video automatically
+            playVideo(course.videos[0].videoUrl, course.videos[0].title);
+          }
+
+          // Populate PDF notes
+          const materialsContainer = document.getElementById('materialsList');
+          if (course.materials && course.materials.length > 0) {
+            materialsContainer.innerHTML = '';
+            course.materials.forEach(material => {
+              materialsContainer.innerHTML += `
+                <a href="${material.fileUrl}" target="_blank" download class="list-group-item list-group-item-action border-0 px-2 py-2 d-flex align-items-center justify-content-between">
+                  <div class="d-flex align-items-center text-truncate me-2">
+                    <i class="bi bi-file-earmark-pdf text-danger me-2 fs-5"></i>
+                    <span class="small fw-semibold text-truncate">${material.title}</span>
+                  </div>
+                  <i class="bi bi-download text-muted"></i>
+                </a>
+              `;
+            });
+          }
+        }
+      } catch (err) {
+        console.error('Error details loading:', err);
+      }
+    }
+
+    async function loadCourseQuizzes() {
+      try {
+        const response = await fetch(`${API_BASE}/quizzes/course/${courseId}`, {
+          headers: getHeaders()
+        });
+        const resData = await response.json();
+        
+        const quizzesContainer = document.getElementById('quizzesList');
+        if (resData.success && resData.count > 0) {
+          quizzesContainer.innerHTML = '';
+          const user = getUser();
+          
+          resData.data.forEach(quiz => {
+            let attemptBtn = '';
+            if (user && user.role === 'student') {
+              attemptBtn = `<a href="quiz.html?id=${quiz._id}" class="btn btn-sm btn-success rounded-pill px-3">Start</a>`;
+            } else {
+              attemptBtn = `<span class="badge bg-secondary-subtle text-dark border">Active</span>`;
+            }
+            
+            quizzesContainer.innerHTML += `
+              <div class="list-group-item border-0 px-2 py-2 d-flex align-items-center justify-content-between">
+                <div class="text-truncate me-2">
+                  <div class="small fw-semibold text-truncate">${quiz.title}</div>
+                  <small class="text-muted">${quiz.questions.length} questions</small>
+                </div>
+                ${attemptBtn}
+              </div>
+            `;
+          });
+        }
+      } catch (err) {
+        console.error('Error fetching quizzes:', err);
+      }
+    }
+
+    function playVideo(videoUrl, title) {
+      const videoPlayer = document.getElementById('lessonVideoPlayer');
+      const videoSrc = document.getElementById('videoSource');
+      const titleLabel = document.getElementById('playingVideoTitle');
+      
+      videoSrc.src = videoUrl;
+      titleLabel.textContent = title;
+      videoPlayer.load();
+      // Only autoplay if interaction has started
+      videoPlayer.play().catch(e => console.log("Video Autoplay blocked by user browser settings. Waiting for click."));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Nabha DLP</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <i class="bi bi-mortarboard-fill me-2"></i>Nabha DLP
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarLinks" aria-controls="navbarLinks" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarLinks">
+        <!-- Dynamic Navbar links -->
+      </div>
+    </div>
+  </nav>
+
+  <div class="container my-4">
+    <!-- Header panel with User summary -->
+    <div class="glass-panel p-4 mb-4 shadow-sm text-dark">
+      <div class="row align-items-center">
+        <div class="col-md-8 text-center text-md-start">
+          <h2 class="fw-bold mb-1">Welcome, <span id="welcomeName">User</span>!</h2>
+          <p class="text-muted mb-0" id="welcomeRoleDetail">Loading account details...</p>
+        </div>
+        <div class="col-md-4 text-center text-md-end mt-3 mt-md-0">
+          <span class="badge badge-role bg-student" id="roleBadge">Role</span>
+          <span class="ms-2 text-muted small" id="schoolName">Govt School Nabha</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== STUDENT PORTAL ==================== -->
+    <div id="studentDashboard" style="display: none;">
+      <div class="row g-4">
+        <!-- Left: Course Navigation -->
+        <div class="col-lg-8">
+          <div class="glass-panel p-4 h-100 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h4 class="fw-bold mb-0">My Class Subjects</h4>
+              <a href="courses.html" class="btn btn-sm btn-outline-premium rounded-pill">Browse All Courses</a>
+            </div>
+            <div id="studentCoursesList" class="row g-3">
+              <!-- Dynamically populated courses -->
+              <div class="col-12 text-center py-4">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 text-muted">Retrieving subject lessons...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Right: Progress & Recent Quiz Scores -->
+        <div class="col-lg-4">
+          <div class="glass-panel p-4 mb-4 shadow-sm">
+            <h4 class="fw-bold mb-3">Academic Progress</h4>
+            <div class="text-center py-3">
+              <div class="stats-badge mb-1" id="quizCountBadge">0</div>
+              <span class="text-muted fw-bold">Quizzes Attempted</span>
+            </div>
+            <div class="progress mb-2" style="height: 12px; border-radius: 6px;">
+              <div class="progress-bar bg-info progress-bar-striped progress-bar-animated" role="progressbar" style="width: 75%;" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <p class="text-center text-muted small">Keep attempting quizzes to track syllabus mastery!</p>
+          </div>
+
+          <div class="glass-panel p-4 shadow-sm">
+            <h5 class="fw-bold mb-3">Recent Test Scores</h5>
+            <div class="table-responsive" style="max-height: 250px;">
+              <table class="table table-hover table-borderless align-middle">
+                <thead>
+                  <tr class="table-light">
+                    <th>Quiz Title</th>
+                    <th class="text-center">Score</th>
+                  </tr>
+                </thead>
+                <tbody id="studentResultsBody">
+                  <!-- Dynamically populated results -->
+                  <tr>
+                    <td colspan="2" class="text-center text-muted">No tests taken yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TEACHER PORTAL ==================== -->
+    <div id="teacherDashboard" style="display: none;">
+      <div class="row g-4">
+        <!-- Create/Manage Courses -->
+        <div class="col-lg-8">
+          <div class="glass-panel p-4 mb-4 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h4 class="fw-bold mb-0">Manage My Courses</h4>
+              <button class="btn btn-premium rounded-pill btn-sm" data-bs-toggle="modal" data-bs-target="#createCourseModal">
+                <i class="bi bi-plus-circle me-1"></i>Create New Course
+              </button>
+            </div>
+            
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>Course Title</th>
+                    <th>Subject</th>
+                    <th>Class</th>
+                    <th>Assets</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="teacherCoursesBody">
+                  <!-- Seeded / Created courses list -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <div class="glass-panel p-4 shadow-sm">
+            <h4 class="fw-bold mb-4">Student Gradebook</h4>
+            <div id="teacherGradebookContainer">
+              <p class="text-muted">Select a quiz from below to review student marks.</p>
+              <div class="row g-2" id="quizSelectButtons">
+                <!-- Dynamically populated test list buttons -->
+              </div>
+              <div class="table-responsive mt-3 d-none" id="gradebookTableContainer">
+                <table class="table table-striped table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th>Student Name</th>
+                      <th>School / Class</th>
+                      <th class="text-center">Score obtained</th>
+                      <th>Attempt Date</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gradebookBody">
+                    <!-- Loaded dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Course creation tools -->
+        <div class="col-lg-4">
+          <div class="glass-panel p-4 shadow-sm">
+            <h4 class="fw-bold mb-3">Teacher Instructions</h4>
+            <ul class="list-group list-group-flush mb-0">
+              <li class="list-group-item bg-transparent px-0 border-light text-muted">
+                <i class="bi bi-check-circle text-primary me-2"></i><strong>Step 1:</strong> Create a Course (e.g. Mathematics, Science).
+              </li>
+              <li class="list-group-item bg-transparent px-0 border-light text-muted">
+                <i class="bi bi-check-circle text-primary me-2"></i><strong>Step 2:</strong> Upload PDF materials (notes, worksheets) or video lessons.
+              </li>
+              <li class="list-group-item bg-transparent px-0 border-light text-muted">
+                <i class="bi bi-check-circle text-primary me-2"></i><strong>Step 3:</strong> Add Quiz questions and options so students can self-evaluate.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ADMIN PORTAL ==================== -->
+    <div id="adminDashboard" style="display: none;">
+      <!-- Stats Summary cards -->
+      <div class="row g-4 mb-4" id="adminStatsGrid">
+        <div class="col-md-3">
+          <div class="glass-panel p-3 text-center border-start border-primary border-4 shadow-sm">
+            <h6 class="text-muted fw-bold">TOTAL STUDENTS</h6>
+            <div class="h3 fw-bold" id="adminTotalStudents">0</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="glass-panel p-3 text-center border-start border-info border-4 shadow-sm">
+            <h6 class="text-muted fw-bold">TOTAL TEACHERS</h6>
+            <div class="h3 fw-bold" id="adminTotalTeachers">0</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="glass-panel p-3 text-center border-start border-success border-4 shadow-sm">
+            <h6 class="text-muted fw-bold">TOTAL COURSES</h6>
+            <div class="h3 fw-bold" id="adminTotalCourses">0</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="glass-panel p-3 text-center border-start border-accent border-4 shadow-sm">
+            <h6 class="text-muted fw-bold">AVG QUIZ GRADE</h6>
+            <div class="h3 fw-bold"><span id="adminAvgScore">0</span>%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Teachers management tab -->
+        <div class="col-lg-6">
+          <div class="glass-panel p-4 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">Teacher Directory</h5>
+              <button class="btn btn-sm btn-premium rounded-pill" data-bs-toggle="modal" data-bs-target="#createTeacherModal">
+                <i class="bi bi-person-plus me-1"></i>Add Teacher
+              </button>
+            </div>
+            <div class="table-responsive" style="max-height: 350px;">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>Teacher Name</th>
+                    <th>Email / School</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTeachersBody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Students management tab -->
+        <div class="col-lg-6">
+          <div class="glass-panel p-4 shadow-sm">
+            <h5 class="fw-bold mb-3">Student Enrolments</h5>
+            <div class="table-responsive" style="max-height: 350px;">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>Student Name</th>
+                    <th>School / Class</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminStudentsBody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div> <!-- End container -->
+
+  <!-- ==================== MODALS & POPUPS ==================== -->
+
+  <!-- Modal: Create Course (Teacher) -->
+  <div class="modal fade" id="createCourseModal" tabindex="-1" aria-labelledby="createCourseModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content glass-panel p-3 border-0">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold" id="createCourseModalLabel">Create Course Module</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="createCourseForm">
+          <div class="modal-body border-0">
+            <div class="mb-3">
+              <label for="courseTitle" class="form-label">Course Title</label>
+              <input type="text" class="form-control" id="courseTitle" placeholder="e.g. Life Processes in Biology" required>
+            </div>
+            <div class="mb-3">
+              <label for="courseSubject" class="form-label">Subject</label>
+              <select class="form-select" id="courseSubject" required>
+                <option value="" disabled selected>Select subject</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Science">Science</option>
+                <option value="English">English</option>
+                <option value="Social Studies">Social Studies</option>
+                <option value="Punjabi">Punjabi</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="courseClass" class="form-label">Target Class / Grade</label>
+              <select class="form-select" id="courseClass" required>
+                <option value="" disabled selected>Select class</option>
+                <option value="Class 6">Class 6</option>
+                <option value="Class 7">Class 7</option>
+                <option value="Class 8">Class 8</option>
+                <option value="Class 9">Class 9</option>
+                <option value="Class 10">Class 10</option>
+                <option value="Class 11">Class 11</option>
+                <option value="Class 12">Class 12</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="courseDescription" class="form-label">Course Summary Description</label>
+              <textarea class="form-control" id="courseDescription" rows="3" placeholder="Provide syllabus guidelines and description..." required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-premium rounded-pill text-white fw-bold">Create Course</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Upload Resource (Teacher) -->
+  <div class="modal fade" id="uploadResourceModal" tabindex="-1" aria-labelledby="uploadResourceModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content glass-panel p-3 border-0">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold" id="uploadResourceModalLabel">Upload Lesson Assets</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="uploadResourceForm" enctype="multipart/form-data">
+          <input type="hidden" id="uploadCourseId">
+          <div class="modal-body border-0">
+            <div class="mb-3">
+              <label for="resourceTitle" class="form-label">Resource Title</label>
+              <input type="text" class="form-control" id="resourceTitle" placeholder="e.g. Science Chapter 1 Notes" required>
+            </div>
+            <div class="mb-3">
+              <label for="resourceType" class="form-label">Asset Type</label>
+              <select class="form-select" id="resourceType" required>
+                <option value="pdf">PDF Study Material Notes</option>
+                <option value="video">MP4 Video Lesson</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="resourceFile" class="form-label">Select File (PDF or MP4 video)</label>
+              <input type="file" class="form-control" id="resourceFile" required>
+              <small class="text-muted">Max file size limit is 100MB.</small>
+            </div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-premium rounded-pill text-white fw-bold">Upload Resource</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Create Quiz (Teacher) -->
+  <div class="modal fade" id="createQuizModal" tabindex="-1" aria-labelledby="createQuizModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content glass-panel p-3 border-0">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold" id="createQuizModalLabel">Add Assessment Quiz</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="createQuizForm">
+          <input type="hidden" id="quizCourseId">
+          <div class="modal-body border-0">
+            <div class="mb-3">
+              <label for="quizTitle" class="form-label">Quiz Title</label>
+              <input type="text" class="form-control" id="quizTitle" placeholder="e.g. Atoms & Molecules Chapter Quiz" required>
+            </div>
+            
+            <hr class="border-light my-4">
+            <h6 class="fw-bold mb-3">Quiz Questions (Multiple Choice Questions)</h6>
+            
+            <div id="questionsContainer">
+              <!-- Question elements generated dynamically -->
+            </div>
+            
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill mt-2" onclick="addQuestionField()">
+              <i class="bi bi-plus-circle me-1"></i>Add Another Question
+            </button>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-premium rounded-pill text-white fw-bold">Publish Quiz</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Create Teacher Account (Admin) -->
+  <div class="modal fade" id="createTeacherModal" tabindex="-1" aria-labelledby="createTeacherModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content glass-panel p-3 border-0">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold" id="createTeacherModalLabel">Register Teacher Account</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="createTeacherForm">
+          <div class="modal-body border-0">
+            <div class="mb-3">
+              <label for="teacherName" class="form-label">Full Name</label>
+              <input type="text" class="form-control" id="teacherName" placeholder="Enter teacher name" required>
+            </div>
+            <div class="mb-3">
+              <label for="teacherEmail" class="form-label">Email Address</label>
+              <input type="email" class="form-control" id="teacherEmail" placeholder="teacher@nabhadlp.org" required>
+            </div>
+            <div class="mb-3">
+              <label for="teacherPassword" class="form-label">Default Password</label>
+              <input type="password" class="form-control" id="teacherPassword" placeholder="Minimum 6 characters" minlength="6" required>
+            </div>
+            <div class="mb-3">
+              <label for="teacherSchool" class="form-label">School Allocation</label>
+              <input type="text" class="form-control" id="teacherSchool" placeholder="e.g. Govt Girls Sr. Sec School Nabha" required>
+            </div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-premium rounded-pill text-white fw-bold">Register Account</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2026 Nabha Digital Learning Platform. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS with Popper -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Main Script -->
+  <script src="js/app.js"></script>
+  
+  <script>
+    // Global variable to keep count of added questions in modal
+    let questionIndex = 0;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = getUser();
+      if (!user) return;
+      
+      document.getElementById('welcomeName').textContent = user.name;
+      document.getElementById('schoolName').innerHTML = `<i class="bi bi-geo-alt-fill text-danger me-1"></i> ${user.school}`;
+      
+      const badge = document.getElementById('roleBadge');
+      badge.textContent = user.role.toUpperCase();
+      
+      // Update role configurations
+      if (user.role === 'student') {
+        badge.className = 'badge badge-role bg-student';
+        document.getElementById('welcomeRoleDetail').textContent = `Student of ${user.class} | Access your subjects below`;
+        document.getElementById('studentDashboard').style.display = 'block';
+        loadStudentDashboard();
+      } else if (user.role === 'teacher') {
+        badge.className = 'badge badge-role bg-teacher';
+        document.getElementById('welcomeRoleDetail').textContent = `Teacher | Manage courses and verify quiz submissions`;
+        document.getElementById('teacherDashboard').style.display = 'block';
+        loadTeacherDashboard();
+        // pre-seed first question input field
+        addQuestionField();
+      } else if (user.role === 'admin') {
+        badge.className = 'badge badge-role bg-admin';
+        document.getElementById('welcomeRoleDetail').textContent = `System Administrator Console`;
+        document.getElementById('adminDashboard').style.display = 'block';
+        loadAdminDashboard();
+      }
+    });
+
+    // ==================== Student logic ====================
+    async function loadStudentDashboard() {
+      try {
+        const user = getUser();
+        // Load courses filtered by student's class
+        const response = await fetch(`${API_BASE}/courses?class=${encodeURIComponent(user.class)}`, {
+          headers: getHeaders()
+        });
+        const resData = await response.json();
+        
+        const listContainer = document.getElementById('studentCoursesList');
+        if (resData.success && resData.count > 0) {
+          listContainer.innerHTML = '';
+          resData.data.forEach(course => {
+            listContainer.innerHTML += `
+              <div class="col-md-6">
+                <div class="premium-card p-4 h-100 d-flex flex-column">
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="badge bg-primary-subtle text-primary fw-bold">${course.subject}</span>
+                    <span class="text-muted small">${course.class}</span>
+                  </div>
+                  <h5 class="fw-bold mt-2">${course.title}</h5>
+                  <p class="text-muted small text-truncate-3 flex-grow-1">${course.description}</p>
+                  <div class="mt-3">
+                    <a href="course-detail.html?id=${course._id}" class="btn btn-premium btn-sm w-100 rounded-pill">Open Lessons</a>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+        } else {
+          listContainer.innerHTML = `
+            <div class="col-12 text-center py-5">
+              <i class="bi bi-journals text-muted" style="font-size: 3rem;"></i>
+              <p class="mt-3 text-muted">No courses uploaded yet for <strong>${user.class}</strong>.</p>
+              <p class="text-muted small">Please contact your teacher to assign study guides.</p>
+            </div>
+          `;
+        }
+
+        // Load quiz scores
+        const resultsResponse = await fetch(`${API_BASE}/quizzes/results/my`, {
+          headers: getHeaders()
+        });
+        const resultsData = await resultsResponse.json();
+        
+        const resultsBody = document.getElementById('studentResultsBody');
+        const quizCountBadge = document.getElementById('quizCountBadge');
+        
+        if (resultsData.success && resultsData.data.length > 0) {
+          resultsBody.innerHTML = '';
+          quizCountBadge.textContent = resultsData.data.length;
+          resultsData.data.forEach(result => {
+            const quizTitle = result.quizId ? result.quizId.title : 'Deleted Assessment';
+            const percentage = ((result.score / result.totalQuestions) * 100).toFixed(0);
+            
+            let badgeClass = 'bg-danger';
+            if (percentage >= 75) badgeClass = 'bg-success';
+            else if (percentage >= 50) badgeClass = 'bg-warning';
+
+            resultsBody.innerHTML += `
+              <tr>
+                <td>
+                  <div class="fw-semibold text-truncate" style="max-width: 180px;">${quizTitle}</div>
+                  <div class="text-muted small">${formatDate(result.date)}</div>
+                </td>
+                <td class="text-center">
+                  <span class="badge ${badgeClass} rounded-pill px-2 py-1">${result.score} / ${result.totalQuestions} (${percentage}%)</span>
+                </td>
+              </tr>
+            `;
+          });
+        } else {
+          quizCountBadge.textContent = '0';
+        }
+      } catch (err) {
+        console.error('Error loading student dashboard:', err);
+      }
+    }
+
+    // ==================== Teacher logic ====================
+    async function loadTeacherDashboard() {
+      try {
+        const response = await fetch(`${API_BASE}/courses`, {
+          headers: getHeaders()
+        });
+        const resData = await response.json();
+        const body = document.getElementById('teacherCoursesBody');
+        const user = getUser();
+        
+        // Filter courses created by this specific teacher
+        const myCourses = resData.success ? resData.data.filter(c => c.teacherId && c.teacherId._id === user._id) : [];
+        
+        if (myCourses.length > 0) {
+          body.innerHTML = '';
+          myCourses.forEach(course => {
+            body.innerHTML += `
+              <tr>
+                <td>
+                  <div class="fw-bold">${course.title}</div>
+                  <div class="text-muted small text-truncate" style="max-width: 250px;">${course.description}</div>
+                </td>
+                <td><span class="badge bg-primary-subtle text-primary">${course.subject}</span></td>
+                <td><span class="badge bg-light text-dark border">${course.class}</span></td>
+                <td>
+                  <div class="small">
+                    <i class="bi bi-file-earmark-pdf text-danger"></i> ${course.materials.length} PDF(s)<br>
+                    <i class="bi bi-play-btn text-info"></i> ${course.videos.length} Video(s)
+                  </div>
+                </td>
+                <td class="text-end">
+                  <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-primary" onclick="openUploadModal('${course._id}')" title="Upload Material"><i class="bi bi-upload"></i></button>
+                    <button class="btn btn-sm btn-outline-info" onclick="openQuizModal('${course._id}')" title="Create Quiz"><i class="bi bi-patch-question"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteCourse('${course._id}')" title="Delete Course"><i class="bi bi-trash"></i></button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          });
+          
+          // Seed the gradebook selector
+          loadTeacherGradebook(myCourses);
+        } else {
+          body.innerHTML = `
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">
+                <i class="bi bi-journal-x" style="font-size: 2.5rem;"></i>
+                <p class="mt-2 mb-0">You have not created any courses yet.</p>
+                <small>Click "Create New Course" to get started.</small>
+              </td>
+            </tr>
+          `;
+        }
+      } catch (err) {
+        console.error('Error loading teacher dashboard:', err);
+      }
+    }
+
+    // Load Quiz Gradebooks for Teacher
+    async function loadTeacherGradebook(courses) {
+      const container = document.getElementById('quizSelectButtons');
+      container.innerHTML = '';
+      let quizCount = 0;
+
+      for (const course of courses) {
+        try {
+          const res = await fetch(`${API_BASE}/quizzes/course/${course._id}`, {
+            headers: getHeaders()
+          });
+          const quizzes = await res.json();
+          if (quizzes.success && quizzes.count > 0) {
+            quizzes.data.forEach(q => {
+              quizCount++;
+              container.innerHTML += `
+                <button class="btn btn-sm btn-outline-secondary rounded-pill me-2 mb-2" onclick="viewQuizResults('${q._id}', '${q.title}')">
+                  ${course.subject} - ${q.title}
+                </button>
+              `;
+            });
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      if (quizCount === 0) {
+        document.getElementById('teacherGradebookContainer').innerHTML = `
+          <div class="text-center py-3 text-muted">
+            <p class="mb-0">No active quizzes created yet.</p>
+            <small>Create quizzes under courses to monitor performance statistics.</small>
+          </div>
+        `;
+      }
+    }
+
+    async function viewQuizResults(quizId, quizTitle) {
+      try {
+        const res = await fetch(`${API_BASE}/quizzes/${quizId}/results`, {
+          headers: getHeaders()
+        });
+        const data = await res.json();
+        
+        document.getElementById('gradebookTableContainer').classList.remove('d-none');
+        const body = document.getElementById('gradebookBody');
+        body.innerHTML = '';
+
+        if (data.success && data.data.length > 0) {
+          data.data.forEach(result => {
+            const student = result.studentId || { name: 'Deleted Student', school: 'Unknown', class: 'N/A' };
+            const percentage = ((result.score / result.totalQuestions) * 100).toFixed(0);
+            let badgeClass = 'bg-danger';
+            if (percentage >= 75) badgeClass = 'bg-success';
+            else if (percentage >= 50) badgeClass = 'bg-warning';
+
+            body.innerHTML += `
+              <tr>
+                <td><i class="bi bi-person-fill text-muted me-1"></i><strong>${student.name}</strong></td>
+                <td><span class="small text-muted">${student.school} (${student.class})</span></td>
+                <td class="text-center">
+                  <span class="badge ${badgeClass} px-2 py-1 rounded-pill">${result.score} / ${result.totalQuestions} (${percentage}%)</span>
+                </td>
+                <td><span class="small text-muted">${formatDate(result.date)}</span></td>
+              </tr>
+            `;
+          });
+        } else {
+          body.innerHTML = `
+            <tr>
+              <td colspan="4" class="text-center text-muted py-3">No student attempts recorded for this quiz yet.</td>
+            </tr>
+          `;
+        }
+      } catch (e) {
+        console.error('Error fetching quiz results:', e);
+      }
+    }
+
+    // Modal Helpers
+    function openUploadModal(courseId) {
+      document.getElementById('uploadCourseId').value = courseId;
+      const modal = new bootstrap.Modal(document.getElementById('uploadResourceModal'));
+      modal.show();
+    }
+
+    function openQuizModal(courseId) {
+      document.getElementById('quizCourseId').value = courseId;
+      const modal = new bootstrap.Modal(document.getElementById('createQuizModal'));
+      modal.show();
+    }
+
+    // Form logic: Create Course
+    document.getElementById('createCourseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('courseTitle').value;
+      const subject = document.getElementById('courseSubject').value;
+      const courseClass = document.getElementById('courseClass').value;
+      const description = document.getElementById('courseDescription').value;
+
+      try {
+        const response = await fetch(`${API_BASE}/courses`, {
+          method: 'POST',
+          headers: getHeaders(),
+          body: JSON.stringify({ title, subject, class: courseClass, description })
+        });
+        const data = await response.json();
+        if (data.success) {
+          showToast('Course module created successfully!', 'success');
+          // Close modal
+          bootstrap.Modal.getInstance(document.getElementById('createCourseModal')).hide();
+          document.getElementById('createCourseForm').reset();
+          loadTeacherDashboard();
+        } else {
+          showToast(data.message || 'Failed to create course', 'danger');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    // Form logic: Upload Resource (PDF/Video)
+    document.getElementById('uploadResourceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const courseId = document.getElementById('uploadCourseId').value;
+      const title = document.getElementById('resourceTitle').value;
+      const type = document.getElementById('resourceType').value;
+      const fileInput = document.getElementById('resourceFile');
+      
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('file', fileInput.files[0]);
+
+      // Endpoint determines based on selection type
+      const endpoint = type === 'pdf' ? `/courses/${courseId}/material` : `/courses/${courseId}/video`;
+
+      try {
+        showToast('Uploading asset file... please wait.', 'warning');
+        const response = await fetch(`${API_BASE}${endpoint}`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${getToken()}`
+            // Do NOT specify Content-Type; browser sets Multipart boundary automatically
+          },
+          body: formData
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+          showToast('File uploaded and linked successfully!', 'success');
+          bootstrap.Modal.getInstance(document.getElementById('uploadResourceModal')).hide();
+          document.getElementById('uploadResourceForm').reset();
+          loadTeacherDashboard();
+        } else {
+          showToast(data.message || 'File upload failed', 'danger');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Network error during file upload', 'danger');
+      }
+    });
+
+    // Dynamic Quiz questions creation in Modal
+    function addQuestionField() {
+      const container = document.getElementById('questionsContainer');
+      const qDiv = document.createElement('div');
+      qDiv.className = 'card bg-light p-3 mb-3 question-card border-0 shadow-sm';
+      qDiv.innerHTML = `
+        <div class="d-flex justify-content-between mb-2 align-items-center">
+          <span class="fw-bold text-primary">Question #${questionIndex + 1}</span>
+          <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.parentElement.parentElement.remove()"><i class="bi bi-trash"></i></button>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-bold">Question Text</label>
+          <input type="text" class="form-control form-control-sm" name="qText" required placeholder="e.g. Solve for x: x^2 - 4 = 0">
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-md-6">
+            <input type="text" class="form-control form-control-sm" name="qOpt" required placeholder="Option A">
+          </div>
+          <div class="col-md-6">
+            <input type="text" class="form-control form-control-sm" name="qOpt" required placeholder="Option B">
+          </div>
+          <div class="col-md-6">
+            <input type="text" class="form-control form-control-sm" name="qOpt" required placeholder="Option C">
+          </div>
+          <div class="col-md-6">
+            <input type="text" class="form-control form-control-sm" name="qOpt" required placeholder="Option D">
+          </div>
+        </div>
+        <div>
+          <label class="form-label small fw-bold text-success">Correct Answer String</label>
+          <input type="text" class="form-control form-control-sm border-success" name="qCorrect" required placeholder="Must EXACTLY match one of the option strings above">
+        </div>
+      `;
+      container.appendChild(qDiv);
+      questionIndex++;
+    }
+
+    // Form logic: Publish Quiz
+    document.getElementById('createQuizForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const courseId = document.getElementById('quizCourseId').value;
+      const title = document.getElementById('quizTitle').value;
+      
+      const questionCards = document.querySelectorAll('.question-card');
+      const questions = [];
+
+      questionCards.forEach(card => {
+        const questionText = card.querySelector('input[name="qText"]').value;
+        const optionInputs = card.querySelectorAll('input[name="qOpt"]');
+        const options = Array.from(optionInputs).map(opt => opt.value);
+        const correctAnswer = card.querySelector('input[name="qCorrect"]').value;
+
+        questions.push({ questionText, options, correctAnswer });
+      });
+
+      if (questions.length === 0) {
+        showToast('Please add at least one question to the quiz.', 'warning');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/quizzes`, {
+          method: 'POST',
+          headers: getHeaders(),
+          body: JSON.stringify({ courseId, title, questions })
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+          showToast('Assessment Quiz published successfully!', 'success');
+          bootstrap.Modal.getInstance(document.getElementById('createQuizModal')).hide();
+          document.getElementById('createQuizForm').reset();
+          document.getElementById('questionsContainer').innerHTML = '';
+          questionIndex = 0;
+          addQuestionField();
+          loadTeacherDashboard();
+        } else {
+          showToast(data.message || 'Failed to create quiz', 'danger');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    async function deleteCourse(courseId) {
+      if (!confirm('Are you sure you want to delete this course and all associated lessons, materials, and quizzes?')) return;
+      try {
+        const res = await fetch(`${API_BASE}/courses/${courseId}`, {
+          method: 'DELETE',
+          headers: getHeaders()
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('Course deleted successfully.', 'success');
+          loadTeacherDashboard();
+        } else {
+          showToast(data.message || 'Delete failed', 'danger');
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // ==================== Admin logic ====================
+    async function loadAdminDashboard() {
+      try {
+        // Load System Metrics
+        const metricsRes = await fetch(`${API_BASE}/admin/metrics`, {
+          headers: getHeaders()
+        });
+        const metricsData = await metricsRes.json();
+        
+        if (metricsData.success) {
+          const stats = metricsData.data;
+          document.getElementById('adminTotalStudents').textContent = stats.totalStudents;
+          document.getElementById('adminTotalTeachers').textContent = stats.totalTeachers;
+          document.getElementById('adminTotalCourses').textContent = stats.totalCourses;
+          document.getElementById('adminAvgScore').textContent = stats.avgScorePercent;
+        }
+
+        // Load Teachers Directory
+        const teachersRes = await fetch(`${API_BASE}/admin/teachers`, {
+          headers: getHeaders()
+        });
+        const teachersData = await teachersRes.json();
+        const teachersBody = document.getElementById('adminTeachersBody');
+        teachersBody.innerHTML = '';
+        if (teachersData.success && teachersData.count > 0) {
+          teachersData.data.forEach(teacher => {
+            teachersBody.innerHTML += `
+              <tr>
+                <td><i class="bi bi-person-badge text-primary me-2"></i><strong>${teacher.name}</strong></td>
+                <td>
+                  <span class="small text-dark">${teacher.email}</span><br>
+                  <span class="small text-muted">${teacher.school}</span>
+                </td>
+                <td class="text-end">
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteUser('${teacher._id}')"><i class="bi bi-trash"></i></button>
+                </td>
+              </tr>
+            `;
+          });
+        } else {
+          teachersBody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No teachers registered yet.</td></tr>';
+        }
+
+        // Load Students Directory
+        const studentsRes = await fetch(`${API_BASE}/admin/students`, {
+          headers: getHeaders()
+        });
+        const studentsData = await studentsRes.json();
+        const studentsBody = document.getElementById('adminStudentsBody');
+        studentsBody.innerHTML = '';
+        if (studentsData.success && studentsData.count > 0) {
+          studentsData.data.forEach(student => {
+            studentsBody.innerHTML += `
+              <tr>
+                <td><i class="bi bi-person-fill text-info me-2"></i><strong>${student.name}</strong></td>
+                <td>
+                  <span class="badge bg-secondary-subtle text-dark border mb-1">${student.class}</span><br>
+                  <span class="small text-muted">${student.school}</span>
+                </td>
+                <td class="text-end">
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteUser('${student._id}')"><i class="bi bi-trash"></i></button>
+                </td>
+              </tr>
+            `;
+          });
+        } else {
+          studentsBody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No students registered yet.</td></tr>';
+        }
+      } catch (err) {
+        console.error('Error loading admin dashboard:', err);
+      }
+    }
+
+    // Admin: Create Teacher
+    document.getElementById('createTeacherForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('teacherName').value;
+      const email = document.getElementById('teacherEmail').value;
+      const password = document.getElementById('teacherPassword').value;
+      const school = document.getElementById('teacherSchool').value;
+
+      try {
+        const res = await fetch(`${API_BASE}/admin/teachers`, {
+          method: 'POST',
+          headers: getHeaders(),
+          body: JSON.stringify({ name, email, password, school })
+        });
+        const data = await res.json();
+        
+        if (data.success) {
+          showToast('Teacher registered successfully!', 'success');
+          bootstrap.Modal.getInstance(document.getElementById('createTeacherModal')).hide();
+          document.getElementById('createTeacherForm').reset();
+          loadAdminDashboard();
+        } else {
+          showToast(data.message || 'Registration failed', 'danger');
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    });
+
+    // Admin: Delete User
+    async function deleteUser(userId) {
+      if (!confirm('Are you sure you want to delete this user and all their records? This operation is permanent!')) return;
+      try {
+        const res = await fetch(`${API_BASE}/admin/users/${userId}`, {
+          method: 'DELETE',
+          headers: getHeaders()
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('User record purged successfully.', 'success');
+          loadAdminDashboard();
+        } else {
+          showToast(data.message || 'Purge failed', 'danger');
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  </script>
+</body>
+</html>

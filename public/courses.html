@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Courses - Nabha DLP</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <i class="bi bi-mortarboard-fill me-2"></i>Nabha DLP
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarLinks" aria-controls="navbarLinks" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarLinks">
+        <!-- Dynamic Navbar links -->
+      </div>
+    </div>
+  </nav>
+
+  <div class="container my-5">
+    <!-- Filter bar -->
+    <div class="glass-panel p-4 mb-4 shadow-sm text-dark">
+      <h3 class="fw-bold mb-3"><i class="bi bi-search text-primary me-2"></i>Find Course Lessons</h3>
+      <form id="filterForm" class="row g-3">
+        <div class="col-md-5">
+          <input type="text" class="form-control" id="searchBar" placeholder="Search by title, keywords, or topics...">
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" id="filterSubject">
+            <option value="">All Subjects</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Science">Science</option>
+            <option value="English">English</option>
+            <option value="Social Studies">Social Studies</option>
+            <option value="Punjabi">Punjabi</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" id="filterClass">
+            <option value="">All Classes</option>
+            <option value="Class 6">Class 6</option>
+            <option value="Class 7">Class 7</option>
+            <option value="Class 8">Class 8</option>
+            <option value="Class 9">Class 9</option>
+            <option value="Class 10">Class 10</option>
+            <option value="Class 11">Class 11</option>
+            <option value="Class 12">Class 12</option>
+          </select>
+        </div>
+        <div class="col-md-1 d-grid">
+          <button type="submit" class="btn btn-premium rounded-pill"><i class="bi bi-funnel-fill"></i></button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Courses Grid -->
+    <div class="row g-4" id="coursesGrid">
+      <!-- Loaded dynamically -->
+      <div class="col-12 text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-3 text-muted">Scanning directory database...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2026 Nabha Digital Learning Platform. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS with Popper -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Main Script -->
+  <script src="js/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Load initial courses
+      loadCourses();
+      
+      // Submit filters
+      document.getElementById('filterForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        loadCourses();
+      });
+    });
+
+    async function loadCourses() {
+      const search = document.getElementById('searchBar').value;
+      const subject = document.getElementById('filterSubject').value;
+      const courseClass = document.getElementById('filterClass').value;
+
+      let queryParams = [];
+      if (search) queryParams.push(`search=${encodeURIComponent(search)}`);
+      if (subject) queryParams.push(`subject=${encodeURIComponent(subject)}`);
+      if (courseClass) queryParams.push(`class=${encodeURIComponent(courseClass)}`);
+
+      const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
+
+      try {
+        const response = await fetch(`${API_BASE}/courses${queryString}`, {
+          headers: getHeaders()
+        });
+        const data = await response.json();
+        
+        const grid = document.getElementById('coursesGrid');
+        grid.innerHTML = '';
+
+        if (data.success && data.count > 0) {
+          data.data.forEach(course => {
+            const teacherName = course.teacherId ? course.teacherId.name : 'Allocated Teacher';
+            const teacherSchool = course.teacherId ? course.teacherId.school : 'Nabha Govt School';
+            
+            grid.innerHTML += `
+              <div class="col-md-6 col-lg-4">
+                <div class="premium-card p-4 h-100 d-flex flex-column shadow-sm">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary-subtle text-primary fw-bold">${course.subject}</span>
+                    <span class="badge bg-light text-dark border small">${course.class}</span>
+                  </div>
+                  <h5 class="fw-bold mt-2 text-dark">${course.title}</h5>
+                  <p class="text-muted small text-truncate-3 flex-grow-1">${course.description}</p>
+                  
+                  <hr class="border-light my-3">
+                  <div class="d-flex align-items-center mb-3">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-size: 0.9rem;">
+                      ${teacherName.charAt(0)}
+                    </div>
+                    <div>
+                      <div class="small fw-semibold text-dark">${teacherName}</div>
+                      <div class="text-muted" style="font-size: 0.75rem;">${teacherSchool}</div>
+                    </div>
+                  </div>
+                  
+                  <div class="d-flex justify-content-between align-items-center mt-auto">
+                    <span class="small text-muted"><i class="bi bi-file-earmark-pdf"></i> ${course.materials.length} notes</span>
+                    <a href="course-detail.html?id=${course._id}" class="btn btn-premium btn-sm rounded-pill px-3">Open lessons</a>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+        } else {
+          grid.innerHTML = `
+            <div class="col-12 text-center py-5">
+              <i class="bi bi-search-heart text-muted" style="font-size: 4rem;"></i>
+              <h4 class="mt-3 fw-bold">No courses found</h4>
+              <p class="text-muted">Try adjusting search tags or choosing a different subject filter.</p>
+            </div>
+          `;
+        }
+      } catch (err) {
+        console.error('Error fetching courses list:', err);
+      }
+    }
+  </script>
+</body>
+</html>
